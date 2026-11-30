@@ -76,6 +76,7 @@ fn get_day_resolver(year: u16) -> DayResolver {
 		2023 => aoc2023::get_day,
 		2024 => aoc2024::get_day,
 		2025 => aoc2025::get_day,
+		2026 => aoc2026::get_day,
 		_ => unreachable!(),
 	}
 }

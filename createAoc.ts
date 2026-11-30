@@ -48,7 +48,7 @@ impl DaySolver for Day {
   }
 }`;
 
-  for(let day = 1; day <= 25; day++) {
+  for(let day = 1; day <= 12; day++) {
     if(!await Bun.file(`aoc${year}/src/days/day${day}.rs`).exists()) {
       console.log(`Creating day${day}`);
       Bun.write(`aoc${year}/src/days/day${day}.rs`, DAY_SOLVER);
