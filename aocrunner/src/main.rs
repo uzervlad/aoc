@@ -96,23 +96,39 @@ struct Cli {
 	runs: usize,
 }
 
-fn benchmark_values(mut runs: Vec<u128>) -> (u128, u128, usize) {
-	let mean = runs.iter().sum::<u128>() / runs.len() as u128;
+fn median_sorted(values: &[u128]) -> u128 {
+	values[values.len() / 2]
+}
 
-	let variance = runs.iter().map(|r| r.abs_diff(mean).pow(2)).sum::<u128>() / runs.len() as u128;
+struct BenchmarkResult {
+	median: Duration,
+	mad: Duration,
+	p5: Duration,
+	p98: Duration,
+	maximum: Duration,
+}
 
-	let stddev = (variance as f64).sqrt();
+fn benchmark_values(mut runs: Vec<u128>) -> BenchmarkResult {
+	runs.sort_unstable();
+	let median = median_sorted(&runs);
 
-	let a = runs.len();
-	runs.retain(|r| (r.abs_diff(mean) as f64 / (stddev + f64::EPSILON)) <= 3.);
+	let mut deviations = runs
+		.iter()
+		.map(|run| run.abs_diff(median))
+		.collect::<Vec<_>>();
+	deviations.sort_unstable();
 
-	let removed = a - runs.len();
+	let mad = median_sorted(&deviations);
+	let last = runs.len() - 1;
+	let p5 = runs[last * 5 / 100];
+	let p98 = runs[last * 98 / 100];
 
-	if removed > 0 {
-		let (mean, stddev, removed_new) = benchmark_values(runs);
-		(mean, stddev, removed + removed_new)
-	} else {
-		(mean, stddev as u128, removed)
+	BenchmarkResult {
+		median: Duration::from_nanos_u128(median),
+		mad: Duration::from_nanos_u128(mad),
+		p5: Duration::from_nanos_u128(p5),
+		p98: Duration::from_nanos_u128(p98),
+		maximum: Duration::from_nanos_u128(runs[last]),
 	}
 }
 
@@ -134,31 +150,20 @@ where
 		runs.push(elapsed.as_nanos());
 	}
 
-	let (mean, stddev, removed) = benchmark_values(runs);
+	let BenchmarkResult { median, mad, p5, p98, maximum } = benchmark_values(runs);
 
-	let mean = Duration::from_nanos(mean as u64);
-	let stddev = Duration::from_nanos(stddev as u64);
-
-	println!("Mean: {:?}", mean);
-	println!("Stddev: {:?}", stddev);
-	println!(
-		"{}",
-		format!(
-			"Removed {} outliers ({:.3}%)",
-			removed,
-			removed as f64 / runs_count as f64 * 100.
-		)
-		.bright_black()
-	);
+	println!("Median: {:?} | Max: {:?}", median, maximum);
+	println!("MAD: {:?}", mad);
+	println!("5th-98th percentile: {:?} to {:?}", p5, p98);
 }
 
 fn benchmark(solver: Box<dyn DaySolver>, input: &str, runs_count: usize) {
 	println!("{}", format!("Running {} times", runs_count).bright_blue());
 
-	println!("{}", "Part one:".bold());
+	println!("{}", "Part one:".bold().black().on_bright_white());
 	benchmark_part(|i| solver.one(i), input, runs_count);
 
-	println!("{}", "Part two:".bold());
+	println!("{}", "Part two:".bold().black().on_bright_white());
 	benchmark_part(|i| solver.two(i), input, runs_count);
 }
 
