@@ -150,7 +150,13 @@ where
 		runs.push(elapsed.as_nanos());
 	}
 
-	let BenchmarkResult { median, mad, p5, p98, maximum } = benchmark_values(runs);
+	let BenchmarkResult {
+		median,
+		mad,
+		p5,
+		p98,
+		maximum,
+	} = benchmark_values(runs);
 
 	println!("Median: {:?} | Max: {:?}", median, maximum);
 	println!("MAD: {:?}", mad);
