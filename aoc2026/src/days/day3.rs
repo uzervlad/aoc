@@ -46,16 +46,18 @@ impl DaySolver for Day {
 
 		let mut squares = 0;
 
-		for &(x, y) in &points {
-			for dx in 0..=(GRID_SIZE - 1 - x) {
-				for dy in 1..=(GRID_SIZE - 1 - y) {
-					if dy > x { continue }
+		for &(ax, ay) in &points {
+			for &(bx, by) in &points {
+				if bx <= ax || by < ay { continue }
 
-					if points.contains(&(x + dx, y + dy))
-						&& points.contains(&(x + dx - dy, y + dx + dy))
-						&& points.contains(&(x - dy, y + dx)) {
-						squares += 1;
-					}
+				let dx = bx - ax;
+				let dy = by - ay;
+
+				if dy > ax { continue }
+
+				if points.contains(&(ax - dy, ay + dx ))
+					&& points.contains(&(bx - dy, by + dx)) {
+					squares += 1;
 				}
 			}
 		}
