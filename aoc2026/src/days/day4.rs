@@ -1,5 +1,3 @@
-use std::collections::HashSet;
-
 use aoc::{DayResult, DaySolver};
 
 pub struct Day;
@@ -9,20 +7,16 @@ impl DaySolver for Day {
 		let mut instructions = 0usize;
 
 		for line in input.lines().map(str::as_bytes) {
-			let mut unique_colors = HashSet::new();
 			let mut colors = vec![];
 			for (i, &b) in line.iter().enumerate() {
 				match b {
-					b'r' | b'o' | b'y' | b'g' | b'b' | b'v' => {
-						unique_colors.insert(b);
-						colors.push((b, i));
-					},
+					b'r' | b'o' | b'y' | b'g' | b'b' | b'v' => colors.push((b, i)),
 					_ => {}
 				}
 			}
 
 			'period:
-			for i in unique_colors.len().max(1)..=input.len() {
+			for i in 1..=input.len() {
 				let mut period = vec![0; i];
 				for &(c, j) in &colors {
 					if period[j % i] != 0 && period[j % i] != c {
@@ -41,13 +35,11 @@ impl DaySolver for Day {
 
 	fn two(&self, input: &str) -> DayResult {
 		let mut idx = 0;
-		let mut unique_colors = HashSet::new();
 		let mut colors = vec![];
 
 		for &b in input.as_bytes() {
 			match b {
 				b'r' | b'o' | b'y' | b'g' | b'b' | b'v' => {
-					unique_colors.insert(b);
 					colors.push((b, idx));
 					idx += 1;
 				},
@@ -57,7 +49,7 @@ impl DaySolver for Day {
 		}
 
 		'period:
-		for i in unique_colors.len().max(1)..=input.len() {
+		for i in 1..=input.len() {
 			let mut period = vec![0; i];
 			for &(c, j) in &colors {
 				if period[j % i] != 0 && period[j % i] != c {
