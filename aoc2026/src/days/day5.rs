@@ -114,7 +114,23 @@ impl DaySolver for Day {
 		DayResult::success(nums.iter().sum::<u32>())
 	}
 
-	fn two(&self, _: &str) -> DayResult {
-		DayResult::Todo
+	fn two(&self, input: &str) -> DayResult {
+		let buttons = input.trim().split_whitespace().map(parse_button).collect::<Vec<_>>();
+
+		let mut nums = HashSet::new();
+
+		let mut starts = vec![0u32];
+
+		while let Some(value) = starts.pop() {
+			for b in &buttons {
+				let result = b.press(value);
+				if result > 9999 { continue }
+				if nums.insert(result) {
+					starts.push(result);
+				}
+			}
+		}
+
+		DayResult::success(nums.iter().sum::<u32>())
 	}
 }
