@@ -1,5 +1,3 @@
-use std::collections::HashSet;
-
 use aoc::{DayResult, DaySolver};
 
 pub struct Day;
@@ -89,7 +87,8 @@ impl DaySolver for Day {
 	fn one(&self, input: &str) -> DayResult {
 		let buttons = input.trim().split_whitespace().map(parse_button).collect::<Vec<_>>();
 
-		let mut nums = HashSet::new();
+		let mut nums = [false; 10000];
+		let mut sum = 0u32;
 
 		for len in 1..=3 {
 			let combinations = buttons.len().pow(len);
@@ -107,30 +106,36 @@ impl DaySolver for Day {
 					value = button.press(value);
 				}
 
-				nums.insert(value);
+				if !nums[value as usize] {
+					nums[value as usize] = true;
+					sum += value;
+				}
 			}
 		}
 
-		DayResult::success(nums.iter().sum::<u32>())
+		DayResult::success(sum)
 	}
 
 	fn two(&self, input: &str) -> DayResult {
 		let buttons = input.trim().split_whitespace().map(parse_button).collect::<Vec<_>>();
 
-		let mut nums = HashSet::new();
+		let mut nums = [false; 10000];
 
 		let mut starts = vec![0u32];
+		let mut sum = 0u32;
 
 		while let Some(value) = starts.pop() {
 			for b in &buttons {
 				let result = b.press(value);
 				if result > 9999 { continue }
-				if nums.insert(result) {
+				if !nums[result as usize] {
+					nums[result as usize] = true;
+					sum += result;
 					starts.push(result);
 				}
 			}
 		}
 
-		DayResult::success(nums.iter().sum::<u32>())
+		DayResult::success(sum)
 	}
 }
