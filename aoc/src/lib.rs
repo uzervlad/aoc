@@ -2,6 +2,8 @@ use std::fmt::Display;
 
 use colored::Colorize as _;
 
+pub mod grid;
+
 #[derive(Debug)]
 pub enum DayResult {
 	Success(DayResultValue),
